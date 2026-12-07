@@ -48,15 +48,19 @@ function SurveyModal({ onClose }: { onClose: () => void }) {
 
     const q = QUESTIONS[step]
     const isLast = step === QUESTIONS.length - 1
+    const answer = answers[q.id]
 
     const handleRating = (val: number) => setAnswers(prev => ({ ...prev, [q.id]: val }))
     const handleSingle = (val: string) => setAnswers(prev => ({ ...prev, [q.id]: val }))
     const handleMulti = (val: string) => {
-        const cur = Array.isArray(answers[q.id]) ? answers[q.id] : []
-        setAnswers(prev => ({
-            ...prev,
-            [q.id]: cur.includes(val) ? cur.filter(v => v !== val) : [...cur, val]
-        }))
+        setAnswers(prev => {
+            const previousAnswer = prev[q.id]
+            const selected = Array.isArray(previousAnswer) ? previousAnswer : []
+            return {
+                ...prev,
+                [q.id]: selected.includes(val) ? selected.filter(v => v !== val) : [...selected, val]
+            }
+        })
     }
     const handleText = (val: string) => setAnswers(prev => ({ ...prev, [q.id]: val }))
     const canNext = q.type === 'text' || answers[q.id] !== undefined && answers[q.id] !== ''
@@ -183,7 +187,7 @@ function SurveyModal({ onClose }: { onClose: () => void }) {
                                 {q.type === 'multi' && (
                                     <div className="sv-options">
                                         {q.options!.map(opt => {
-                                            const selected = (answers[q.id] || []).includes(opt)
+                                            const selected = Array.isArray(answer) && answer.includes(opt)
                                             return (
                                                 <button key={opt} className={`sv-option${selected ? ' selected' : ''}`}
                                                     onClick={() => handleMulti(opt)}>
